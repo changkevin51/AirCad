@@ -2,6 +2,9 @@
 
 A spatial CAD sketching app: draw lines and closed outlines in millimetres on a 3D work plane, then extrude them into solids using a camera-tracked green keycap or the mouse. The browser owns the CAD model; Python tracks the green keycap and can export the model to FreeCAD.
 
+<img width="806" height="524" alt="image" src="https://github.com/user-attachments/assets/2946dd32-e8eb-4c26-b05a-19cdebb4bbe8" />
+
+
 ## Requirements
 
 - **Python 3.10, 3.11, or 3.12** (recommended for optional OAK-D support)
