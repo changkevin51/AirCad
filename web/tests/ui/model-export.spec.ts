@@ -49,7 +49,10 @@ test('recompute solid properties after edits and reopen a multi-part GLB in metr
   const bytes = fs.readFileSync(await file.path());
   const model = await new GLTFLoader().parseAsync(new Uint8Array(bytes).buffer, '');
   expect(model.scene.children[0].children).toHaveLength(2);
+  // Editing the depth must prevent sharing with the original box.
+  expect(model.parser.json.meshes).toHaveLength(2);
   const bounds = new Box3().setFromObject(model.scene);
-  expect(bounds.min.toArray().map(v => Math.round(v * 1000))).toEqual([0, -8, -30]);
-  expect(bounds.max.toArray().map(v => Math.round(v * 1000))).toEqual([140, 12, 0]);
+  // Local vertices and node translations round separately in floating point.
+  expect(bounds.min.toArray()).toEqual([0, -0.008, -0.03].map(v => expect.closeTo(v, 7)));
+  expect(bounds.max.toArray()).toEqual([0.14, 0.012, 0].map(v => expect.closeTo(v, 7)));
 });
