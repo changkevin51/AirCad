@@ -32,5 +32,5 @@ function mesh(body: ExtrusionEntity | PrismEntity): Triangle[] {
 export function solidMeshes(entities: readonly Entity[]) {
   const bodies = entities.filter(e => e.type === 'extrusion' || e.type === 'prism');
   if (!bodies.length) throw new Error('Extrude a closed outline before exporting');
-  return bodies.map(body => ({ id: body.id, faces: mesh(body) }));
+  return bodies.map(body => ({ body, faces: mesh(body) }));
 }

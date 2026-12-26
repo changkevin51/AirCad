@@ -10,7 +10,7 @@ export async function exportGlb(entities: readonly Entity[]) {
   const geometries = new Map<string, BufferGeometry>();
   let triangles = 0;
   try {
-    for (const { id, faces } of meshes) {
+    for (const { body, faces } of meshes) {
       // AirCAD uses Z-up millimetres. glTF uses Y-up metres.
       const origin = faces[0][0];
       const positions = new Float32BufferAttribute(
@@ -33,7 +33,7 @@ export async function exportGlb(entities: readonly Entity[]) {
         }
       }
       const part = new Mesh(geometry, material);
-      part.name = id;
+      part.name = body.id;
       part.position.set(origin.x / 1000, origin.z / 1000, -origin.y / 1000);
       if (!part.position.toArray().every(v => Number.isFinite(Math.fround(v)))) {
         throw new Error('Invalid GLB part position');

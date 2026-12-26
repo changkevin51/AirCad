@@ -69,3 +69,22 @@ it('rejects empty sketches and geometry lost to float32 rounding', () => {
   const distant = rect.map(p => v3(p.x + 1e9, p.y, p.z));
   expect(() => exportStl([body(rect, 2), body(distant, 2)])).toThrow(/precision/);
 });
+
+describe('STL volume at file precision', () => {
+  const offset = 2 ** 24; // Adjacent float32 values here are 2 mm apart.
+  const box = (width: number) => [[0, 0], [width, 0], [width, 3], [0, 3]]
+    .map(([x, y]) => v3(offset + x, y, 0));
+
+  it('rejects a closed 3 mm part rounded to 4 mm even beside a much larger solid', () => {
+    expect(() => exportStl([body(rect, 10000), body(box(3), 2)])).toThrow(/volume.*1%/);
+  });
+
+  it('allows a distant part when its dimensions survive rounding', () => {
+    expect(exportStl([body(box(4), -2)]).triangles).toBe(12);
+  });
+
+  it('allows small rounding errors within the 1% volume tolerance', () => {
+    expect(exportStl([body(box(4.02), 2)]).triangles).toBe(12);
+    expect(() => exportStl([body(box(4.05), 2)])).toThrow(/volume.*1%/);
+  });
+});
