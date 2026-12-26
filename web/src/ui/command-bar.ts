@@ -24,7 +24,7 @@ export interface CommandCallbacks {
   /** Open the structured help dialog on a section. */
   openHelp(section?: HelpSection): void;
   /** Visible Clear goes through a confirmation dialog before `press('clear')`. */
-  exportStl(): void;
+  downloadModel(format: 'stl' | 'glb'): void;
   requestClear(): void;
   focusViewport(): void;
 }
@@ -146,7 +146,8 @@ export class AppBar {
     const menus = el('div', 'ws-app-bar__menus');
 
     const aircad = this.addDisclosure(menus, 'AirCAD');
-    aircad.panel.appendChild(this.bindItem({ label: 'Download STL (mm)', action: () => cb.exportStl() }, aircad));
+    aircad.panel.appendChild(this.bindItem({ label: 'Download STL (mm)', action: () => cb.downloadModel('stl') }, aircad));
+    aircad.panel.appendChild(this.bindItem({ label: 'Download GLB', action: () => cb.downloadModel('glb') }, aircad));
     const legacyLabel = document.createElement('button');
     legacyLabel.type = 'button';
     legacyLabel.className = 'ws-menu-item';

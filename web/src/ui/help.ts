@@ -123,8 +123,8 @@ export class HelpOverlay {
       case 'legacy':
         return `<h3>Legacy</h3>
           <details>
-            <summary>Download STL</summary>
-            ${paragraph('Choose AirCAD → Download STL (mm) to save all completed solids. Sketch lines and flat profiles are skipped. Each body is checked separately. Overlapping bodies stay separate. Choose millimetres in your slicer.')}
+            <summary>Download STL or GLB</summary>
+            ${paragraph('Choose AirCAD → Download STL (mm) to save all completed solids. Sketch lines and flat profiles are skipped. Each body is checked separately. Overlapping bodies stay separate. Choose millimetres in your slicer. For web viewers, use AirCAD → Download GLB. It saves one mesh per solid in metres with Y up.')}
           </details>
           <details>
             <summary>FreeCAD export</summary>

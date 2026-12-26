@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 const TRACKER = 'http://127.0.0.1:8765';
 
 export default defineConfig({
+  // Discover the lazy exporter at startup so the first GLB download cannot trigger a dev reload.
+  optimizeDeps: { include: ['three/examples/jsm/exporters/GLTFExporter.js'] },
   server: {
     port: 5173,
     proxy: {

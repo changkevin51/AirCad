@@ -1,3 +1,4 @@
+import { solidProperties } from './solid-properties';
 import { describe, expect, it } from 'vitest';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { exportStl } from './stl';
@@ -43,6 +44,10 @@ describe('STL round trip through Three.js', () => {
               volume += dot(a, cross(b, c)) / 6;
             }
             expect(volume).toBeCloseTo(area * Math.abs(depth), 4);
+            const stats = solidProperties(body(ring, depth))!;
+            expect(stats.volume).toBeCloseTo(volume, 4);
+            const perimeter = ring.length === 3 ? 12 : 14;
+            expect(stats.surfaceArea).toBeCloseTo(2 * area + perimeter * Math.abs(depth), 5);
           });
         }
       }

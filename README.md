@@ -108,6 +108,15 @@ Without a webcam, use **Q**, then **left-drag** (or hold **Space** while moving)
 
 Extrusion supports any simple closed planar outline: triangles (as triangular prisms), concave shapes, and loops of endpoint-connected lines. Open paths, single lines, and saved circles cannot be extruded; circles remain loadable and renderable but are read-only.
 
+## Measure and download solids
+
+Select a completed solid to see its volume in mm³ and surface area in mm². These update when you commit dimension changes. To check the workflow, extrude a 40 × 30 mm rectangle by 8 mm. The inspector should show 9,600 mm³ and 3,520 mm².
+
+Open **AirCAD** in the top bar and choose a download format. Both run locally in the browser and include every completed solid. Flat sketches are skipped and overlapping bodies remain separate.
+
+- **Download STL (mm)** saves a binary mesh for a slicer. Import in millimetres. AirCAD checks each body's edges for closure and consistent winding after converting coordinates to 32-bit floats.
+- **Download GLB** saves a model for web viewers with one named mesh per solid. AirCAD converts from Z-up millimetres to Y-up metres.
+
 ## Controls
 
 Keys stand in for pen buttons. Click the browser window first so it receives input.
