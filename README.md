@@ -114,8 +114,21 @@ Select a completed solid to see its volume in mm³ and surface area in mm². The
 
 Open **AirCAD** in the top bar and choose a download format. Both run locally in the browser and include every completed solid. Flat sketches are skipped and overlapping bodies remain separate.
 
-- **Download STL (mm)** saves a binary mesh for a slicer. Import in millimetres. AirCAD checks each body's edges for closure and consistent winding after converting coordinates to 32-bit floats.
-- **Download GLB** saves a model for web viewers with one named mesh per solid. AirCAD converts from Z-up millimetres to Y-up metres.
+- **Download STL (mm)** saves a binary mesh for a slicer. Import in millimetres. AirCAD checks each body's edges for closure and consistent winding after converting coordinates to 32-bit floats. It also compares each rounded mesh’s signed volume against the original profile area times absolute depth. Export stops if any solid loses or gains more than 1% of its volume. Moving the model closer to the origin can reduce rounding error.
+- **Download GLB** saves a model for web viewers with one named node per solid. Translated copies with identical local triangle data share a single mesh. AirCAD converts from Z-up millimetres to Y-up metres.
+
+### GLB size benchmark
+
+Run `npm run test:ui -- size-benchmark` from `web/` with Playwright Chromium installed. The test exports a grid of identical L-shaped parts (20 triangles each), reloads the file with GLTFLoader and checks each part's name and world bounds to the nearest millimetre. Sizes are raw GLB bytes before transport compression.
+
+| Parts | Original exporter (8665530) | Shared mesh |
+| ---: | ---: | ---: |
+| 1 | 2,356 | 2,428 |
+| 10 | 20,060 | 3,140 |
+| 100 | 198,684 | 10,428 |
+| 1,000 | 1,996,348 | 85,132 |
+
+At 1,000 copies, one mesh and 1,000 named nodes reduced file size by 95.7%. Each distinct shape still needs its own mesh. A single part can cost slightly more because its placement is stored separately.
 
 ## Controls
 
