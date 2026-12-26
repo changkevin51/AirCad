@@ -1,3 +1,4 @@
+import { solidProperties } from '../model/solid-properties';
 import { parseDepth, parseDimensionSpec } from '../model/commands';
 import {
   formatMm,
@@ -75,6 +76,8 @@ export class Inspector {
   private readonly depthForm: HTMLFormElement;
   private readonly depthInput = makeInput();
   private readonly details: HTMLDetailsElement;
+  private measuredEntity: Entity | null = null;
+  private readonly properties = document.createElement('div');
   private readonly detailsBody: HTMLElement;
   private readonly pushPullButton: HTMLButtonElement;
   private readonly deleteButton: HTMLButtonElement;
@@ -183,6 +186,7 @@ export class Inspector {
       this.commitDimension(this.depthForm, [this.depthInput], this.depthInput.value);
     });
 
+    this.properties.className = 'insp-details__body hidden';
     this.details = document.createElement('details');
     this.details.className = 'insp-details';
     const summary = document.createElement('summary');
@@ -207,7 +211,7 @@ export class Inspector {
     this.deleteButton.addEventListener('click', () => this.press('delete'));
     actions.append(this.pushPullButton, this.deleteButton);
 
-    this.entitySection.append(head, this.entityNote, this.lengthForm, this.sizeForm, this.depthForm, this.details, actions);
+    this.entitySection.append(head, this.entityNote, this.lengthForm, this.sizeForm, this.depthForm, this.properties, this.details, actions);
 
     // --- Push/Pull operation ----------------------------------------------
     this.opSection = document.createElement('div');
@@ -444,6 +448,15 @@ export class Inspector {
   }
 
   private updateEntityForm(entity: Entity): void {
+    if (entity !== this.measuredEntity) {
+      this.measuredEntity = entity;
+      const stats = entity.type === 'extrusion' || entity.type === 'prism' ? solidProperties(entity) : null;
+      this.properties.classList.toggle('hidden', !stats);
+      if (stats) {
+        const format = (value: number) => value.toLocaleString('en-US', { maximumSignificantDigits: 6 });
+        this.properties.textContent = `Volume ${format(stats.volume)} mm³ · Surface area ${format(stats.surfaceArea)} mm²`;
+      }
+    }
     this.entityIcon.innerHTML = ICONS[entity.type];
     const title = entityLabel(entity);
     if (this.entityTitle.textContent !== title) this.entityTitle.textContent = title;

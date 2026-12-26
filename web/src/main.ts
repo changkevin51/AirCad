@@ -74,6 +74,7 @@ import {
   type ScaleHandle,
   type TriangleEntity,
 } from './model/sketch';
+import { exportStl } from './model/stl';
 import { anchorAfterCommit, resolveStroke, StrokeSession, type LineMeasurement, type StrokeResolution } from './model/stroke';
 import { add, closestPointOnLineToRay, distance, distance2, dot, isFinite3, length2, nearlyEqual, normalize2, roundTo, scale, sub, sub2, v2, v3, type Vec2, type Vec3 } from './model/vec';
 import { entityLabel, SketchRenderer } from './render/sketch-renderer';
@@ -362,6 +363,7 @@ class App {
         this.help.show(section);
         this.synchronizeNavigation(false);
       },
+      downloadModel: format => void this.downloadModel(format),
       requestClear: () => this.confirmClear(),
       focusViewport: () => this.focusViewport(),
     };
@@ -1811,6 +1813,29 @@ class App {
       this.shell.setLayout({ inspectorVisible: false });
     }
     this.publishUi();
+  }
+
+  private async downloadModel(format: 'stl' | 'glb'): Promise<void> {
+    if (this.isDrawing() || this.scaling || this.movement || this.extrusion || this.measure.isOpen || this.voiceCapture) {
+      this.toasts.show('Finish or cancel the current edit before exporting', 'error');
+      return;
+    }
+    try {
+      const entities = this.sketch.all;
+      const { buffer, solids, triangles, skipped } = format === 'stl'
+        ? exportStl(entities)
+        : await (await import('./model/glb')).exportGlb(entities);
+      const link = document.createElement('a');
+      const type = format === 'stl' ? 'model/stl' : 'model/gltf-binary';
+      link.href = URL.createObjectURL(new Blob([buffer], { type }));
+      link.download = `AirCAD.${format}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      const note = skipped ? ` · skipped ${skipped} sketch entities` : '';
+      this.toasts.show(`${format.toUpperCase()} · ${solids} solid${solids === 1 ? '' : 's'} · ${triangles} triangles${note}`, 'success');
+    } catch (error) {
+      this.toasts.show(`${format.toUpperCase()} export failed: ${(error as Error).message}`, 'error', 6000);
+    }
   }
 
   private async exportToFreeCad(): Promise<void> {
