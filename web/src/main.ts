@@ -74,6 +74,7 @@ import {
   type ScaleHandle,
   type TriangleEntity,
 } from './model/sketch';
+import { exportStl } from './model/stl';
 import { anchorAfterCommit, resolveStroke, StrokeSession, type LineMeasurement, type StrokeResolution } from './model/stroke';
 import { add, closestPointOnLineToRay, distance, distance2, dot, isFinite3, length2, nearlyEqual, normalize2, roundTo, scale, sub, sub2, v2, v3, type Vec2, type Vec3 } from './model/vec';
 import { entityLabel, SketchRenderer } from './render/sketch-renderer';
@@ -362,6 +363,7 @@ class App {
         this.help.show(section);
         this.synchronizeNavigation(false);
       },
+      exportStl: () => this.downloadStl(),
       requestClear: () => this.confirmClear(),
       focusViewport: () => this.focusViewport(),
     };
@@ -1811,6 +1813,25 @@ class App {
       this.shell.setLayout({ inspectorVisible: false });
     }
     this.publishUi();
+  }
+
+  private downloadStl(): void {
+    if (this.isDrawing() || this.scaling || this.movement || this.extrusion || this.measure.isOpen || this.voiceCapture) {
+      this.toasts.show('Finish or cancel the current edit before exporting', 'error');
+      return;
+    }
+    try {
+      const { buffer, solids, triangles, skipped } = exportStl(this.sketch.all);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([buffer], { type: 'model/stl' }));
+      link.download = 'AirCAD.stl';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      const note = skipped ? ` · skipped ${skipped} sketch entities` : '';
+      this.toasts.show(`STL · ${solids} solid${solids === 1 ? '' : 's'} · ${triangles} triangles${note}`, 'success');
+    } catch (error) {
+      this.toasts.show(`STL export failed: ${(error as Error).message}`, 'error', 6000);
+    }
   }
 
   private async exportToFreeCad(): Promise<void> {
